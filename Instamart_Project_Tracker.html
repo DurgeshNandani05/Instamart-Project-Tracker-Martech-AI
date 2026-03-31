@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instamart Martech & AI - Project Tracker</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e1e4e8; min-height: 100vh; }
+
+.header {
+    background: linear-gradient(135deg, #1a1d27 0%, #252a3a 100%);
+    padding: 28px 32px;
+    border-bottom: 1px solid #30363d;
+}
+.header h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.header .subtitle { font-size: 13px; color: #8b949e; }
+
+/* Stats bar */
+.stats-bar {
+    display: flex; gap: 16px; padding: 20px 32px;
+    background: #161b22; border-bottom: 1px solid #21262d;
+    flex-wrap: wrap;
+}
+.stat-card {
+    background: #1c2129; border: 1px solid #30363d; border-radius: 10px;
+    padding: 14px 20px; min-width: 130px; text-align: center;
+}
+.stat-card .stat-num { font-size: 28px; font-weight: 700; }
+.stat-card .stat-label { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+.stat-total .stat-num { color: #58a6ff; }
+.stat-p0 .stat-num { color: #f85149; }
+.stat-p1 .stat-num { color: #f0883e; }
+.stat-p2 .stat-num { color: #d2a8ff; }
+.stat-open .stat-num { color: #58a6ff; }
+.stat-prog .stat-num { color: #f0883e; }
+.stat-closed .stat-num { color: #3fb950; }
+
+/* Controls */
+.controls {
+    padding: 16px 32px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    background: #0f1117; border-bottom: 1px solid #21262d;
+}
+.search-box {
+    flex: 1; min-width: 240px; padding: 9px 14px;
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    color: #e1e4e8; font-size: 14px; outline: none;
+}
+.search-box:focus { border-color: #58a6ff; }
+.search-box::placeholder { color: #484f58; }
+
+select {
+    padding: 9px 12px; background: #161b22; border: 1px solid #30363d;
+    border-radius: 8px; color: #e1e4e8; font-size: 13px; cursor: pointer; outline: none;
+}
+select:focus { border-color: #58a6ff; }
+
+/* Filter buttons */
+.filter-group {
+    padding: 8px 32px; display: flex; gap: 20px; flex-wrap: wrap;
+    background: #0f1117;
+}
+.filter-section { display: flex; align-items: center; gap: 8px; }
+.filter-label { font-size: 12px; color: #8b949e; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.filter-btn {
+    padding: 5px 14px; border: 1px solid #30363d; border-radius: 20px;
+    background: transparent; color: #8b949e; font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+}
+.filter-btn:hover { border-color: #58a6ff; color: #58a6ff; }
+.filter-btn.active { background: #58a6ff; color: #fff; border-color: #58a6ff; }
+
+.pri-btn-p0.active { background: #f85149; border-color: #f85149; }
+.pri-btn-p1.active { background: #f0883e; border-color: #f0883e; }
+.pri-btn-p2.active { background: #d2a8ff; border-color: #d2a8ff; color: #0f1117; }
+.pri-btn-unset.active { background: #484f58; border-color: #484f58; }
+
+.status-btn-open.active { background: #58a6ff; border-color: #58a6ff; }
+.status-btn-in-progress.active { background: #f0883e; border-color: #f0883e; }
+.status-btn-closed.active { background: #3fb950; border-color: #3fb950; }
+.status-btn-on-hold.active { background: #484f58; border-color: #484f58; }
+
+/* Table */
+.table-wrap {
+    padding: 16px 32px 32px; overflow-x: auto;
+}
+table {
+    width: 100%; border-collapse: collapse; border-spacing: 0;
+}
+thead th {
+    background: #161b22; padding: 10px 14px; text-align: left;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #8b949e; border-bottom: 2px solid #30363d;
+    position: sticky; top: 0; z-index: 10;
+    cursor: pointer; user-select: none;
+}
+thead th:hover { color: #58a6ff; }
+thead th .sort-arrow { margin-left: 4px; font-size: 10px; }
+
+tbody tr {
+    border-bottom: 1px solid #1c2129;
+    transition: background 0.1s;
+}
+tbody tr:hover { background: #161b22; }
+
+td { padding: 12px 14px; vertical-align: top; font-size: 13px; }
+.sno { color: #484f58; width: 40px; text-align: center; }
+
+.title-cell { max-width: 420px; }
+.item-title { font-weight: 600; color: #e1e4e8; line-height: 1.4; cursor: pointer; }
+.item-title:hover { color: #58a6ff; }
+.item-detail {
+    display: none; margin-top: 8px; padding: 10px 12px;
+    background: #1c2129; border-radius: 8px; border: 1px solid #30363d;
+    font-size: 12px; color: #8b949e; line-height: 1.6;
+}
+.item-detail b { color: #c9d1d9; }
+.item-detail .muted { color: #484f58; font-style: italic; }
+.tracker-row.expanded .item-detail { display: block; }
+
+/* Badges */
+.badge {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.priority-p0 { background: rgba(248,81,73,0.15); color: #f85149; border: 1px solid rgba(248,81,73,0.3); }
+.priority-p1 { background: rgba(240,136,62,0.15); color: #f0883e; border: 1px solid rgba(240,136,62,0.3); }
+.priority-p2 { background: rgba(210,168,255,0.15); color: #d2a8ff; border: 1px solid rgba(210,168,255,0.3); }
+.priority-unset { background: rgba(72,79,88,0.15); color: #8b949e; border: 1px solid rgba(72,79,88,0.4); }
+
+.status-open { background: rgba(88,166,255,0.15); color: #58a6ff; border: 1px solid rgba(88,166,255,0.3); }
+.status-in-progress { background: rgba(240,136,62,0.15); color: #f0883e; border: 1px solid rgba(240,136,62,0.3); }
+.status-closed { background: rgba(63,185,80,0.15); color: #3fb950; border: 1px solid rgba(63,185,80,0.3); }
+.status-on-hold { background: rgba(72,79,88,0.25); color: #8b949e; border: 1px solid rgba(72,79,88,0.4); }
+
+.owner-cell { color: #c9d1d9; white-space: nowrap; }
+.channel-cell { color: #8b949e; }
+
+.result-count {
+    padding: 8px 32px; font-size: 12px; color: #484f58;
+}
+
+/* Expand all toggle */
+.expand-toggle {
+    padding: 6px 14px; background: transparent; border: 1px solid #30363d;
+    border-radius: 8px; color: #8b949e; font-size: 12px; cursor: pointer;
+}
+.expand-toggle:hover { border-color: #58a6ff; color: #58a6ff; }
+
+@media (max-width: 768px) {
+    .header, .stats-bar, .controls, .filter-group, .table-wrap, .result-count { padding-left: 16px; padding-right: 16px; }
+    .stat-card { min-width: 90px; padding: 10px 14px; }
+    .stat-card .stat-num { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Instamart Martech & AI — Project Tracker</h1>
+    <div class="subtitle">Growth Marketing Team &bull; Last updated: 30 Mar 2026</div>
+</div>
+
+<div class="stats-bar">
+    <div class="stat-card stat-total"><div class="stat-num">76</div><div class="stat-label">Total Items</div></div>
+    <div class="stat-card stat-p0"><div class="stat-num">25</div><div class="stat-label">P0 Critical</div></div>
+    <div class="stat-card stat-p1"><div class="stat-num">19</div><div class="stat-label">P1 High</div></div>
+    <div class="stat-card stat-p2"><div class="stat-num">16</div><div class="stat-label">P2 Medium</div></div>
+    <div class="stat-card stat-open"><div class="stat-num">68</div><div class="stat-label">Open</div></div>
+    <div class="stat-card stat-prog"><div class="stat-num">2</div><div class="stat-label">In Progress</div></div>
+    <div class="stat-card stat-closed"><div class="stat-num">5</div><div class="stat-label">Closed</div></div>
+</div>
+
+<div class="controls">
+    <input type="text" class="search-box" id="searchBox" placeholder="Search items, owners, channels...">
+    <select id="ownerFilter"><option value="all">All Owners</option>
+<option value="Anushka">Anushka</option>
+<option value="Anushka/Nandani">Anushka/Nandani</option>
+<option value="Ashima">Ashima</option>
+<option value="Ayan">Ayan</option>
+<option value="Durgesh Nandani">Durgesh Nandani</option>
+<option value="Gunmanta">Gunmanta</option>
+<option value="IM team">IM team</option>
+<option value="Nandani">Nandani</option>
+<option value="Nandani/Ashima">Nandani/Ashima</option>
+<option value="Nandani/ashima/uplaksh">Nandani/ashima/uplaksh</option>
+<option value="Niranjan started">Niranjan started</option>
+<option value="Rahul">Rahul</option>
+<option value="Rahul Doss/ Durgesh Nandani">Rahul Doss/ Durgesh Nandani</option>
+<option value="Rahul/ Anushka">Rahul/ Anushka</option>
+<option value="Rahul/ Meta">Rahul/ Meta</option>
+<option value="Rahul/Ashima">Rahul/Ashima</option>
+<option value="Rahul/self">Rahul/self</option>
+<option value="Team">Team</option>
+<option value="To be discussed with rahul">To be discussed with rahul</option>
+<option value="Udipta">Udipta</option>
+<option value="Unassigned">Unassigned</option>
+<option value="Uplaksh">Uplaksh</option>
+</select>
+    <select id="channelFilter"><option value="all">All Channels</option>
+<option value="AF">AF</option>
+<option value="All channels">All channels</option>
+<option value="Analytics">Analytics</option>
+<option value="Apple ads">Apple ads</option>
+<option value="Business">Business</option>
+<option value="Catalogue/feed">Catalogue/feed</option>
+<option value="Google">Google</option>
+<option value="Google/ AF">Google/ AF</option>
+<option value="Google/YT">Google/YT</option>
+<option value="Martech">Martech</option>
+<option value="Meta">Meta</option>
+<option value="Meta- Test">Meta- Test</option>
+<option value="PMax">PMax</option>
+<option value="Pmax">Pmax</option>
+<option value="Product">Product</option>
+<option value="SRNs">SRNs</option>
+<option value="Smartly">Smartly</option>
+<option value="Snapchat">Snapchat</option>
+<option value="Spotify">Spotify</option>
+<option value="Upskilling/AI">Upskilling/AI</option>
+<option value="X">X</option>
+<option value="events">events</option>
+<option value="smartly/meta">smartly/meta</option>
+<option value="u">u</option>
+</select>
+    <button class="expand-toggle" id="expandAll">Expand All Notes</button>
+</div>
+
+<div class="filter-group">
+    <div class="filter-section">
+        <span class="filter-label">Priority</span>
+        <button class="filter-btn active" data-filter="priority" data-value="all">All</button>
+<button class="filter-btn pri-btn-p0" data-filter="priority" data-value="P0">P0</button>
+<button class="filter-btn pri-btn-p1" data-filter="priority" data-value="P1">P1</button>
+<button class="filter-btn pri-btn-p2" data-filter="priority" data-value="P2">P2</button>
+<button class="filter-btn pri-btn-unset" data-filter="priority" data-value="Unset">Unset</button>
+
+    </div>
+    <div class="filter-section">
+        <span class="filter-label">Status</span>
+        <button class="filter-btn active" data-filter="status" data-value="all">All</button>
+<button class="filter-btn status-btn-open" data-filter="status" data-value="Open">Open</button>
+<button class="filter-btn status-btn-in-progress" data-filter="status" data-value="In Progress">In Progress</button>
+<button class="filter-btn status-btn-closed" data-filter="status" data-value="Closed">Closed</button>
+<button class="filter-btn status-btn-on-hold" data-filter="status" data-value="On Hold">On Hold</button>
+
+    </div>
+</div>
+
+<div class="result-count" id="resultCount"></div>
+
+<div class="table-wrap">
+<table>
+<thead>
+    <tr>
+        <th>#</th>
+        <th>Item</th>
+        <th>Priority</th>
+        <th>Status</th>
+        <th>Owner</th>
+        <th>Channel</th>
+    </tr>
+</thead>
+<tbody id="trackerBody">
+
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Ashima"
+        data-channel="Snapchat"
+        data-status="Open">
+        <td class="sno">1</td>
+        <td class="title-cell">
+            <div class="item-title">Important: Low quality of event signal observed on Snapchat</div>
+            <div class="item-detail"><b>L1 Notes:</b> discussed With Parth<br><b>Dependency:</b> Growth analytics- Parth Joshi, Attivilli Venkata Sai Srikar , Martech- Nishadh Raj Amonkar, Ayananta Deb (Ayan)<br><b>Notes:</b> Enriching IOS signal and events for snap as it is broken<br><b>Extra:</b> Top AI performance marketing team- at india level</div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Ashima</td>
+        <td class="channel-cell">Snapchat</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Rahul/ Anushka"
+        data-channel="Pmax"
+        data-status="Open">
+        <td class="sno">2</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Urgent: GMC Feed Deep Link Issue on Android (Dual App Setup – Swiggy &amp; Instamart)</div>
+            <div class="item-detail"><b>Dependency:</b> Nothing on martech<br><b>Extra:</b> Pomelli- Like AIs</div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul/ Anushka</td>
+        <td class="channel-cell">Pmax</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul/Ashima"
+        data-channel="Apple ads"
+        data-status="In Progress">
+        <td class="sno">3</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Instamart &amp; Apple Ads : Custom Reporting Template</div>
+            <div class="item-detail"><b>Notes:</b> Have picked<br><b>Extra:</b> Tools to solve daily issues in perf - All channel</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-in-progress">In Progress</span></td>
+        <td class="owner-cell">Rahul/Ashima</td>
+        <td class="channel-cell">Apple ads</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Rahul/self"
+        data-channel="AF"
+        data-status="Open">
+        <td class="sno">4</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Swiggy | AppsFlyer: Fall release MoM</div>
+            <div class="item-detail"><b>Notes:</b> Self- Study<br><b>Extra:</b> AI agents usgae and craetion</div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul/self</td>
+        <td class="channel-cell">AF</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul"
+        data-channel="Snapchat"
+        data-status="Open">
+        <td class="sno">5</td>
+        <td class="title-cell">
+            <div class="item-title">Snapchat Audience Negation &amp; 1P Activation | Install Campaign Efficiency</div>
+            <div class="item-detail"><b>Dependency:</b> Nishadh Raj Amonkar &amp; Sec-engg &amp; Growth analytics- Parth Joshi, Attivilli Venkata Sai Srikar<br><b>Extra:</b> Creatives turnaround- like all problems</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Snapchat</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul"
+        data-channel="X"
+        data-status="Open">
+        <td class="sno">6</td>
+        <td class="title-cell">
+            <div class="item-title">𝕏 - Targeting Refinement Needed | Install vs Repeat User Spillover</div>
+            <div class="item-detail"><b>Dependency:</b> Nishadh Raj Amonkar &amp; Sec-engg &amp; Growth analytics- Parth Joshi, Attivilli Venkata Sai Srikar<br><b>Extra:</b> Gen AI  useage</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">X</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul"
+        data-channel="Catalogue/feed"
+        data-status="Open">
+        <td class="sno">7</td>
+        <td class="title-cell">
+            <div class="item-title">GTIN Audit Results - Feed Hygiene</div>
+            <div class="item-detail"><b>Notes:</b> GTIN related</div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Catalogue/feed</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Unassigned"
+        data-channel="Google"
+        data-status="Open">
+        <td class="sno">8</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Google TV Inventory for Premium Users</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell">Google</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">9</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Action Required | Catalog Image Compliance Check (Google/GMC)</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Udipta"
+        data-channel="u"
+        data-status="Open">
+        <td class="sno">10</td>
+        <td class="title-cell">
+            <div class="item-title">Re: AI &amp; Automation Updates: Gifting, CrossPoll, Payments, Alliances &amp; GrowthX</div>
+            <div class="item-detail"><b>Dependency:</b> Pankaj Agarwala</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Udipta</td>
+        <td class="channel-cell">u</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul/ Meta"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">11</td>
+        <td class="title-cell">
+            <div class="item-title">Attribution Window + ROAS + Other Topic Discussions</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul/ Meta</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul/ Meta"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">12</td>
+        <td class="title-cell">
+            <div class="item-title">Request for Validation – User Image Claims in Meta x Instamart Catalog Ads</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul/ Meta</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Anushka"
+        data-channel="Google"
+        data-status="Open">
+        <td class="sno">13</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Attribution Grid - Request to fill / verify</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Anushka</td>
+        <td class="channel-cell">Google</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul"
+        data-channel="Business"
+        data-status="Open">
+        <td class="sno">14</td>
+        <td class="title-cell">
+            <div class="item-title">Two high-impact OPD levers requiring engineering support</div>
+            <div class="item-detail"><b>Notes:</b> OPD lever</div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul"
+        data-channel="Business"
+        data-status="Open">
+        <td class="sno">15</td>
+        <td class="title-cell">
+            <div class="item-title">User Ratings Boost on Instamart Standalone App</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul"
+        data-channel="Business"
+        data-status="Open">
+        <td class="sno">16</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Action Plan for Instamart Organic Growth</div>
+            <div class="item-detail"><b>Notes:</b> SEO project</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Uplaksh"
+        data-channel="Google/ AF"
+        data-status="Closed">
+        <td class="sno">17</td>
+        <td class="title-cell">
+            <div class="item-title">Appsflyer &lt;&gt; Google Attribution window | Instamart</div>
+            <div class="item-detail"><b>Notes:</b> closed</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-closed">Closed</span></td>
+        <td class="owner-cell">Uplaksh</td>
+        <td class="channel-cell">Google/ AF</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul"
+        data-channel="Upskilling/AI"
+        data-status="Open">
+        <td class="sno">18</td>
+        <td class="title-cell">
+            <div class="item-title">Re: An Interview with Eric Seufert About Advertising and AI (Stratechery Interview 11-19-2025)</div>
+            <div class="item-detail"><b>Notes:</b> Advertising in general/ LLM based advertising<br><b>Extra:</b> personal</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Upskilling/AI</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul"
+        data-channel="Business"
+        data-status="Open">
+        <td class="sno">19</td>
+        <td class="title-cell">
+            <div class="item-title">Blinkit vs Instamart – New User Storefront &amp; PDP (Analysis &amp; Deck Needed)</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul"
+        data-channel="AF"
+        data-status="Closed">
+        <td class="sno">20</td>
+        <td class="title-cell">
+            <div class="item-title">*IMP* Attribution Clarification &amp; Validation | Install vs Re-engagement (Appsflyer + Google + Meta++)</div>
+            <div class="item-detail"><b>Notes:</b> closed</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-closed">Closed</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">AF</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Nandani/Ashima"
+        data-channel="Business"
+        data-status="Open">
+        <td class="sno">21</td>
+        <td class="title-cell">
+            <div class="item-title">ChatGPT just started running ads (+ other insights you missed)</div>
+            <div class="item-detail"><b>Notes:</b> Chatgpt ads</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani/Ashima</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul"
+        data-channel="Product"
+        data-status="Open">
+        <td class="sno">22</td>
+        <td class="title-cell">
+            <div class="item-title">Fwd: Warning: Some Of Your Merchant Center Items Are At Risk Of Disapproval [Instamart, IN]</div>
+            <div class="item-detail"><b>Notes:</b> GDN mismatch &amp; more</div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Product</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="IM team"
+        data-channel="Business"
+        data-status="Open">
+        <td class="sno">23</td>
+        <td class="title-cell">
+            <div class="item-title">ROAS Campaigns for Instamart</div>
+            <div class="item-detail"><b>Notes:</b> Meta</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">IM team</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="To be discussed with rahul"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">24</td>
+        <td class="title-cell">
+            <div class="item-title">Merchant Center - Price Mismatch Issues</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">To be discussed with rahul</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Rahul"
+        data-channel="AF"
+        data-status="Open">
+        <td class="sno">25</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Advanced matching BETA opportunity</div>
+            <div class="item-detail"><b>L1 Notes:</b> Will be able to pick, need to set the priority with Engg team<br><b>Dependency:</b> Growth analytics- Parth Joshi, Attivilli Venkata Sai Srikar , Martech- Nishadh Raj Amonkar, Ayananta Deb (Ayan)<br><b>Notes:</b> Adding PII data for better attribution for V2 events</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">AF</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul"
+        data-channel="Business"
+        data-status="On Hold">
+        <td class="sno">26</td>
+        <td class="title-cell">
+            <div class="item-title">Storefront Experience – Blinkit vs Instamart (Valentine’s Observations)</div>
+            <div class="item-detail"><b>Extra:</b> Not to pick</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-on-hold">On Hold</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Business</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">27</td>
+        <td class="title-cell">
+            <div class="item-title">Action Check | Catalog Image Readiness for Meta (Adv+ / DPA)</div>
+            <div class="item-detail"><b>Dependency:</b> Share couple of images from smartly</div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Team"
+        data-channel="AF"
+        data-status="Open">
+        <td class="sno">28</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Upcoming enhancement to improve attribution accuracy</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Team</td>
+        <td class="channel-cell">AF</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul"
+        data-channel="Google"
+        data-status="Closed">
+        <td class="sno">29</td>
+        <td class="title-cell">
+            <div class="item-title">Issue #4 - Assortment 2.0 Impact on Feeds</div>
+            <div class="item-detail"><b>Extra:</b> Closed</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-closed">Closed</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Google</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Team"
+        data-channel="Smartly"
+        data-status="Open">
+        <td class="sno">30</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Important Update: Meta Advantage+ Shopping &amp; App Campaigns in Smartly</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Team</td>
+        <td class="channel-cell">Smartly</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Ashima"
+        data-channel="Google/YT"
+        data-status="Open">
+        <td class="sno">31</td>
+        <td class="title-cell">
+            <div class="item-title">Linking Smartly to YouTube channel</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Ashima</td>
+        <td class="channel-cell">Google/YT</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Nandani"
+        data-channel="Meta- Test"
+        data-status="Open">
+        <td class="sno">32</td>
+        <td class="title-cell">
+            <div class="item-title">Meta &lt;&gt; Swiggy | &#x27;Frequently In&#x27; Targeting Alpha Test</div>
+            <div class="item-detail"><b>Dependency:</b> Food is testing</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">Meta- Test</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Uplaksh"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">33</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Urgent &amp; Imp: META - Request to Increase Hourly Audience Upload Limit</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Uplaksh</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Nandani"
+        data-channel="smartly/meta"
+        data-status="Open">
+        <td class="sno">34</td>
+        <td class="title-cell">
+            <div class="item-title">Smartly x Swiggy | Missing Information in Feeds causing Failed refreshes</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">smartly/meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Anushka/Nandani"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">35</td>
+        <td class="title-cell">
+            <div class="item-title">Meta - Action Items Tracker</div>
+            <div class="item-detail"><b>Dependency:</b> Can be picked via adsmanager and not smartly</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Anushka/Nandani</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Uplaksh"
+        data-channel="Google"
+        data-status="Open">
+        <td class="sno">36</td>
+        <td class="title-cell">
+            <div class="item-title">Search Links | Instamart</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Uplaksh</td>
+        <td class="channel-cell">Google</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Nandani"
+        data-channel="PMax"
+        data-status="In Progress">
+        <td class="sno">37</td>
+        <td class="title-cell">
+            <div class="item-title">GPC Info Needed - Qscale x Instamart</div>
+            <div class="item-detail"><b>Notes:</b> Have picked</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-in-progress">In Progress</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">PMax</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Nandani"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">38</td>
+        <td class="title-cell">
+            <div class="item-title">Meta - Instamart Pixel Integration on Web</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul"
+        data-channel="Analytics"
+        data-status="Open">
+        <td class="sno">39</td>
+        <td class="title-cell">
+            <div class="item-title">Ask: SKU-level GMV + Orders + Margin cut for PMax &amp; Meta bidding revamp</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">Analytics</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Nandani"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">40</td>
+        <td class="title-cell">
+            <div class="item-title">Action Required: Enable ATT &amp; Fix iOS14+ Event Eligibility for Meta Optimisation</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Rahul"
+        data-channel="events"
+        data-status="Closed">
+        <td class="sno">41</td>
+        <td class="title-cell">
+            <div class="item-title">Re: IM P1 S2S Events for Print &amp; Giftables.</div>
+            <div class="item-detail"><b>L1 Notes:</b> From analytics end , giftables will be done this week (wk 11), print need to raise seperate email<br><b>Dependency:</b> Growth analytics- Parth Joshi, Attivilli Venkata Sai Srikar , Martech- Nishadh Raj Amonkar, Ayananta Deb (Ayan)<br><b>AI/Nishadh Notes:</b> Picked, Rohit Lambora to check.</div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-closed">Closed</span></td>
+        <td class="owner-cell">Rahul</td>
+        <td class="channel-cell">events</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Anushka/Nandani"
+        data-channel="Spotify"
+        data-status="Open">
+        <td class="sno">42</td>
+        <td class="title-cell">
+            <div class="item-title">Swiggy&lt;&gt;Spotify&lt;&gt;Smartly | Introductions and kick-off</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Anushka/Nandani</td>
+        <td class="channel-cell">Spotify</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Ayan"
+        data-channel="Martech"
+        data-status="Open">
+        <td class="sno">43</td>
+        <td class="title-cell">
+            <div class="item-title">Re: Batch API for Instamart- Discrepancies</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Ayan</td>
+        <td class="channel-cell">Martech</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Team"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">44</td>
+        <td class="title-cell">
+            <div class="item-title">AF &lt;&gt; Meta Integration | Event count mismatch</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Team</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Gunmanta"
+        data-channel="Google"
+        data-status="Open">
+        <td class="sno">45</td>
+        <td class="title-cell">
+            <div class="item-title">[Take Action] Swiggy Instamart - Fix 2 PMax Active Asset Groups &#x27;Limited by Policy&#x27;</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Gunmanta</td>
+        <td class="channel-cell">Google</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Niranjan started"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">46</td>
+        <td class="title-cell">
+            <div class="item-title">Fwd: Re: Meta</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Niranjan started</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Team"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">47</td>
+        <td class="title-cell">
+            <div class="item-title">Meta certification courses – requirement &amp; next steps</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Team</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">48</td>
+        <td class="title-cell">
+            <div class="item-title">Re: IM iOS Checklist for Google</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">49</td>
+        <td class="title-cell">
+            <div class="item-title">Request to enable National Feeds for Meta</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">50</td>
+        <td class="title-cell">
+            <div class="item-title">Action Check | Catalog Image Readiness for Meta (Adv+ / DPA)</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">51</td>
+        <td class="title-cell">
+            <div class="item-title">Support needed: pod-level last-mile &amp; geo-targeting optimisation</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">52</td>
+        <td class="title-cell">
+            <div class="item-title">P0: Feed hygiene reset for PMax &amp; Meta (next 7 days)</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">53</td>
+        <td class="title-cell">
+            <div class="item-title">Sign Off required | Meta Catalog A/B</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">54</td>
+        <td class="title-cell">
+            <div class="item-title">Instamart Performance Marketing – JFM’26 Big Bets (TL;DR)</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Rahul Doss/ Durgesh Nandani"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">55</td>
+        <td class="title-cell">
+            <div class="item-title">Catalog ideation: Solving POD × Item × User mapping overlaps</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Rahul Doss/ Durgesh Nandani</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">56</td>
+        <td class="title-cell">
+            <div class="item-title">Issue #3 on Feeds - Breaking PDP Pages</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Durgesh Nandani"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">57</td>
+        <td class="title-cell">
+            <div class="item-title">Pmax: Addressing POD overlap &amp; availability mismatches</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Durgesh Nandani</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">58</td>
+        <td class="title-cell">
+            <div class="item-title">Meta catalogue syncing error</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">60</td>
+        <td class="title-cell">
+            <div class="item-title">Instamart JFM’26 – Google-focused big bets (TL;DR)</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">61</td>
+        <td class="title-cell">
+            <div class="item-title">Automating Data Ship &amp; Audience Sync Across SRNs</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">62</td>
+        <td class="title-cell">
+            <div class="item-title">Deepening SensorTower Adoption for Instamart</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">63</td>
+        <td class="title-cell">
+            <div class="item-title">Expanding Smartly Usage &amp; Advanced Integration - Mar + AMJ&#x27;26</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno">64</td>
+        <td class="title-cell">
+            <div class="item-title">Alignment on Next Phase of QScale Integration - FY26-27</div>
+            <div class="item-detail"><b>Dependency:</b> Qscale doc for nishadh&#x27;s</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Team"
+        data-channel="Meta"
+        data-status="Open">
+        <td class="sno">65</td>
+        <td class="title-cell">
+            <div class="item-title">META- Support Required: Event Mapping for 2-in-14 &amp; ROAS Campaigns on Shell App</div>
+            <div class="item-detail"><b>Notes:</b> Need to go on call with meta POCs to sort this fir ROAS.</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Team</td>
+        <td class="channel-cell">Meta</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno"></td>
+        <td class="title-cell">
+            <div class="item-title">New Addition</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Nandani"
+        data-channel="All channels"
+        data-status="Closed">
+        <td class="sno">69</td>
+        <td class="title-cell">
+            <div class="item-title">(Advance targeting)- Advance negation of users who have already transacted- SRN Channels</div>
+            <div class="item-detail"><b>Notes:</b> Google- Done, Other channels fix it<br><b>Extra:</b> Newly added, no email</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-closed">Closed</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">All channels</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Nandani"
+        data-channel="SRNs"
+        data-status="Open">
+        <td class="sno">70</td>
+        <td class="title-cell">
+            <div class="item-title">Additional audience testing for snap and Twitter- Useful during event</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">SRNs</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P2"
+        data-owner="Nandani"
+        data-channel="SRNs"
+        data-status="Open">
+        <td class="sno">71</td>
+        <td class="title-cell">
+            <div class="item-title">New AI addition - SMARTLY FULL ADOPTION, SENSOR TOWER, MIX OF AI</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p2">P2</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">SRNs</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Nandani/ashima/uplaksh"
+        data-channel="SRNs"
+        data-status="Open">
+        <td class="sno">72</td>
+        <td class="title-cell">
+            <div class="item-title">Deeplink check solution</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani/ashima/uplaksh</td>
+        <td class="channel-cell">SRNs</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P1"
+        data-owner="Nandani/ashima/uplaksh"
+        data-channel="SRNs"
+        data-status="Open">
+        <td class="sno">73</td>
+        <td class="title-cell">
+            <div class="item-title">CPA prediction bot</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-p1">P1</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani/ashima/uplaksh</td>
+        <td class="channel-cell">SRNs</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="P0"
+        data-owner="Nandani"
+        data-channel="All channels"
+        data-status="Open">
+        <td class="sno">74</td>
+        <td class="title-cell">
+            <div class="item-title">Dataship Update and ask</div>
+            <div class="item-detail"><b>L1 Notes:</b> Nishadh&#x27;s ask</div>
+        </td>
+        <td><span class="badge priority-p0">P0</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Nandani</td>
+        <td class="channel-cell">All channels</td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno"></td>
+        <td class="title-cell">
+            <div class="item-title">AI &amp; Automation Updates: Gifting, CrossPoll, Payments, Alliances &amp; GrowthX</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno"></td>
+        <td class="title-cell">
+            <div class="item-title">AF Raw report analysis</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno"></td>
+        <td class="title-cell">
+            <div class="item-title">AI &amp; Automation Update: CG Marketing &amp; CBCC Analytics</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno"></td>
+        <td class="title-cell">
+            <div class="item-title">AI Up lift-ment: Request to Enable Smartly Certification for Our Team</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+    <tr class="tracker-row"
+        data-priority="Unset"
+        data-owner="Unassigned"
+        data-channel=""
+        data-status="Open">
+        <td class="sno"></td>
+        <td class="title-cell">
+            <div class="item-title">nerd</div>
+            <div class="item-detail"><span class="muted">No additional notes</span></div>
+        </td>
+        <td><span class="badge priority-unset">Unset</span></td>
+        <td><span class="badge status-open">Open</span></td>
+        <td class="owner-cell">Unassigned</td>
+        <td class="channel-cell"></td>
+    </tr>
+</tbody>
+</table>
+</div>
+
+<script>
+// Search + filter logic
+const searchBox = document.getElementById('searchBox');
+const ownerFilter = document.getElementById('ownerFilter');
+const channelFilter = document.getElementById('channelFilter');
+const tbody = document.getElementById('trackerBody');
+const resultCount = document.getElementById('resultCount');
+const expandBtn = document.getElementById('expandAll');
+
+let activePriority = 'all';
+let activeStatus = 'all';
+let allExpanded = false;
+
+function applyFilters() {
+    const query = searchBox.value.toLowerCase();
+    const owner = ownerFilter.value;
+    const channel = channelFilter.value;
+    let visible = 0;
+    const rows = tbody.querySelectorAll('.tracker-row');
+
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rPri = row.dataset.priority;
+        const rOwner = row.dataset.owner;
+        const rChannel = row.dataset.channel;
+        const rStatus = row.dataset.status;
+
+        let show = true;
+        if (query && !text.includes(query)) show = false;
+        if (activePriority !== 'all' && rPri !== activePriority) show = false;
+        if (activeStatus !== 'all' && rStatus !== activeStatus) show = false;
+        if (owner !== 'all' && rOwner !== owner) show = false;
+        if (channel !== 'all' && rChannel !== channel) show = false;
+
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+
+    resultCount.textContent = `Showing ${visible} of ${rows.length} items`;
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const filterType = btn.dataset.filter;
+        const value = btn.dataset.value;
+
+        // Deactivate siblings
+        btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (filterType === 'priority') activePriority = value;
+        if (filterType === 'status') activeStatus = value;
+
+        applyFilters();
+    });
+});
+
+searchBox.addEventListener('input', applyFilters);
+ownerFilter.addEventListener('change', applyFilters);
+channelFilter.addEventListener('change', applyFilters);
+
+// Row expand/collapse
+document.querySelectorAll('.item-title').forEach(title => {
+    title.addEventListener('click', () => {
+        title.closest('.tracker-row').classList.toggle('expanded');
+    });
+});
+
+// Expand all toggle
+expandBtn.addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    document.querySelectorAll('.tracker-row').forEach(r => {
+        if (allExpanded) r.classList.add('expanded');
+        else r.classList.remove('expanded');
+    });
+    expandBtn.textContent = allExpanded ? 'Collapse All Notes' : 'Expand All Notes';
+});
+
+// Init
+applyFilters();
+</script>
+
+</body>
+</html>
